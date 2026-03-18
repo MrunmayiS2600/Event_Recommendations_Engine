@@ -118,21 +118,6 @@ The React dashboard will open at **http://localhost:3000** and proxies API calls
 
 ---
 
-## CleverTap Credentials
-
-Find your credentials in the CleverTap dashboard:
-
-```
-Settings → Integration → Account Credentials
-```
-
-| Field      | Example Value   |
-|------------|-----------------|
-| Account ID | `ABC-123-4567Z` |
-| Passcode   | `XXX-YYY-ZZZ`   |
-
----
-
 ## Example API Requests
 
 ### Scan a website
