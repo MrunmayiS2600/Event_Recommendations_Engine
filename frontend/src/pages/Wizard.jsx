@@ -7,6 +7,7 @@
  */
 
 import React, { useState, useCallback } from 'react';
+import CampaignSuggestions from './CampaignSuggestions';
 
 const API = process.env.REACT_APP_API_URL ? `${process.env.REACT_APP_API_URL}/api` : '/api';
 
@@ -689,7 +690,7 @@ export default function Wizard() {
                 </p>
               </div>
             )}
-
+<CampaignSuggestions result={result} selected={selected} />
             {/* System Events */}
             <div style={{ marginBottom: 20 }}>
               <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--text-1)', marginBottom: 10 }}>

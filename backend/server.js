@@ -28,6 +28,17 @@ app.use((req, res, next) => {
 });
 
 // ─── Routes ───────────────────────────────────────────────────────────────────
+const { generateCampaigns } = require('./campaignGenerator');
+app.post('/api/campaigns', async (req, res) => {
+  try {
+    const { scanResult, selectedEvents } = req.body;
+    const campaigns = await generateCampaigns(scanResult, selectedEvents);
+    res.json({ success: true, campaigns });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
 app.use('/api', routes);
 
 // Health check
