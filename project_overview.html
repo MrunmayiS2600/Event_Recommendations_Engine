@@ -1,0 +1,650 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>CleverTap Integration Tool — Project Overview</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 11px;
+    line-height: 1.55;
+    color: #1f2937;
+    margin: 0;
+  }
+  h1 {
+    font-size: 24px;
+    margin: 0 0 4px;
+    color: #1f2937;
+    letter-spacing: -0.015em;
+  }
+  h2 {
+    font-size: 16px;
+    margin: 18px 0 8px;
+    color: #1e3a8a;
+    border-bottom: 1.5px solid #c7d2fe;
+    padding-bottom: 4px;
+  }
+  h3 {
+    font-size: 13px;
+    margin: 12px 0 4px;
+    color: #1f2937;
+    font-weight: 700;
+  }
+  h4 {
+    font-size: 11.5px;
+    margin: 8px 0 3px;
+    color: #374151;
+    font-weight: 700;
+  }
+  .lede {
+    color: #6b7280;
+    font-size: 12px;
+    margin: 0 0 6px;
+  }
+  .meta {
+    color: #9ca3af;
+    font-size: 10px;
+    margin: 0 0 14px;
+  }
+  p { margin: 4px 0 8px; }
+  ul, ol { margin: 4px 0 8px; padding-left: 18px; }
+  li { margin: 2px 0; }
+  code, .mono {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 10px;
+    background: #f1f5f9;
+    padding: 1px 4px;
+    border-radius: 3px;
+  }
+  pre {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 9.5px;
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 8px 10px;
+    border-radius: 6px;
+    line-height: 1.45;
+    margin: 6px 0 8px;
+    page-break-inside: avoid;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .ascii {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 8px 12px;
+    margin: 6px 0 10px;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 9.5px;
+    line-height: 1.5;
+    white-space: pre;
+    page-break-inside: avoid;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 10.5px;
+    margin: 6px 0 10px;
+  }
+  th, td {
+    border: 1px solid #e5e7eb;
+    padding: 5px 8px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background: #eef2ff; color: #1f2937; font-weight: 700; }
+  .pill {
+    display: inline-block;
+    font-size: 9px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: #1f2937;
+    color: white;
+    letter-spacing: .04em;
+    vertical-align: middle;
+  }
+  .pill.green  { background: #059669; }
+  .pill.amber  { background: #d97706; }
+  .pill.violet { background: #7c3aed; }
+  .pill.pink   { background: #e11d48; }
+  .pill.cyan   { background: #0891b2; }
+  .pill.indigo { background: #4f46e5; }
+  .pill.sky    { background: #0284c7; }
+  .note {
+    background: #fff7ed;
+    border-left: 3px solid #fb923c;
+    padding: 6px 10px;
+    margin: 8px 0;
+    font-size: 10.5px;
+    border-radius: 0 4px 4px 0;
+  }
+  .important {
+    background: #f0f9ff;
+    border-left: 3px solid #0ea5e9;
+    padding: 6px 10px;
+    margin: 8px 0;
+    font-size: 10.5px;
+    border-radius: 0 4px 4px 0;
+  }
+  .important strong { color: #075985; }
+  .key {
+    background: #f0fdf4;
+    border-left: 3px solid #10b981;
+    padding: 6px 10px;
+    margin: 8px 0;
+    font-size: 10.5px;
+    border-radius: 0 4px 4px 0;
+  }
+  .footer {
+    margin-top: 22px;
+    color: #9ca3af;
+    font-size: 9.5px;
+    text-align: center;
+  }
+  .page-break { page-break-before: always; }
+  .toc {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 8px 14px;
+    margin: 8px 0 14px;
+    font-size: 10.5px;
+  }
+  .toc ol { padding-left: 20px; margin: 4px 0; }
+</style>
+</head>
+<body>
+
+<h1>CleverTap Integration Tool</h1>
+<div class="lede">Project overview — current architecture, signal pipeline, journey builder, and persistence model.</div>
+<div class="meta">Engineering reference · current build</div>
+
+<h2>Contents</h2>
+<div class="toc">
+<ol>
+  <li>What this tool does (30-second overview)</li>
+  <li>High-level architecture diagram</li>
+  <li>The two input paths — Website URL vs. APK file</li>
+  <li>Inside the APK parser (signal extraction, the breakthrough)</li>
+  <li>Signal priority ladder &amp; LLM prompt logic</li>
+  <li>Journey Builder — generating two journey variants from a use case</li>
+  <li>Persistence and session UX (refresh-safe, "New Scan" button)</li>
+  <li>Verified end-to-end results</li>
+  <li>Configuration knobs (env vars)</li>
+  <li>Honest limits</li>
+</ol>
+</div>
+
+<h2>1. What this tool does</h2>
+
+<div class="important">
+<strong>What you give it:</strong> a public website URL <strong>or</strong> an Android APK file.<br/>
+<strong>What it gives back:</strong> the app's business vertical (food, fintech, rideshare, …), 10–80 ranked CleverTap event recommendations with priorities and suggested properties, a paste-ready tracker snippet (URL mode), <em>and now</em> two journey variants (Conservative + Aggressive) generated from a free-text use case the user types.
+</div>
+
+The pipeline is deterministic up to the last step — everything we feed the LLM is extracted from the source artifact (DOM nodes, AXML manifest chunks, resources.arsc string pools, etc.). The LLM does the structured reasoning at the end and emits the final event list / journeys.
+
+<h2>2. High-level architecture</h2>
+
+<div class="ascii">     ╭──────────────╮                          ╭──────────────╮
+     │  TRAINER     │                          │  END USER    │
+     │  (curates    │                          │  (uploads    │
+     │   corpus)    │                          │   URL / APK) │
+     ╰──────┬───────╯                          ╰──────┬───────╯
+            │                                         │
+            ▼                                         ▼
+ ┌────────────────────────────────────────────────────────────────────┐
+ │  FRONTEND  (React @ :3000)  —  frontend/src/pages/Wizard.jsx       │
+ │                                                                    │
+ │  Step 1: pick URL or APK + optional hints                          │
+ │  Step 2: scanning…                                                 │
+ │  Step 3: review events → pick which to track                       │
+ │          ★ Journey Builder panel (free-text use case + channels)   │
+ │  Step 4: enter CleverTap credentials                               │
+ │  Step 5: copy generated tracker snippet                            │
+ │                                                                    │
+ │  State persisted to localStorage — survives page refresh           │
+ │  ↺ "New Scan" button clears state and returns to Step 1            │
+ └──────────────────────────────────┬─────────────────────────────────┘
+                                    │ HTTP (dev proxy)
+                                    ▼
+ ┌────────────────────────────────────────────────────────────────────┐
+ │  BACKEND  (Express @ :4000)  —  backend/server.js, routes.js       │
+ │                                                                    │
+ │  ┌─ POST /api/scan ───────────────────────────────────────────┐    │
+ │  │  scanner.js  → Puppeteer crawl → DOM → LLM                 │    │
+ │  └────────────────────────────────────────────────────────────┘    │
+ │  ┌─ POST /api/scan-apk ───────────────────────────────────────┐    │
+ │  │  apkscanner.js — five-stage signal pipeline + LLM          │    │
+ │  └────────────────────────────────────────────────────────────┘    │
+ │  ┌─ POST /api/generate-journeys ──────────────────────────────┐    │
+ │  │  journeyBuilder.js — uses selected events + LLM            │    │
+ │  └────────────────────────────────────────────────────────────┘    │
+ │  ┌─ POST /api/training (gated) ───────────────────────────────┐    │
+ │  │  Add corpus entry (APK + event sheet)                      │    │
+ │  └────────────────────────────────────────────────────────────┘    │
+ │  ┌─ POST /api/send-event / /api/send-batch ───────────────────┐    │
+ │  │  clevertap.js → forwards events to CleverTap Upload API    │    │
+ │  └────────────────────────────────────────────────────────────┘    │
+ └─────────────────────────────────┬──────────────────────────────────┘
+                                   │
+        ┌──────────────────────────┴─────────────────────────┐
+        ▼                                                    ▼
+ ┌──────────────────────┐                        ┌─────────────────────────┐
+ │ TRAINING CORPUS      │                        │ CleverTap Upload API    │
+ │ training/data/       │                        │ (where events finally   │
+ │ corpus.json + BM25   │                        │  land in CleverTap)     │
+ └──────────────────────┘                        └─────────────────────────┘</div>
+
+<h2 class="page-break">3. The two input paths</h2>
+
+<h3>Path A — Website URL  <span class="pill green">POST /api/scan</span></h3>
+
+<div class="ascii">  URL pasted in wizard
+        │
+        ▼
+   Puppeteer launches headless Chromium
+        │
+        ▼
+   Walks DOM: title, OG, schema.org, button selectors,
+              forms, video / iframe, payment SDK presence
+        │
+        ▼
+   Optionally crawls 3-5 sub-pages (sitemap + internal links)
+        │
+        ▼
+   Local heuristic → ranked vertical hints
+        │
+        ▼
+   Shared LLM call (Stage 5 below)
+        │
+        ▼
+   Returns: vertical, recommendedEvents, scanSummary, tracker snippet</div>
+
+<h3>Path B — Android APK file  <span class="pill green">POST /api/scan-apk</span></h3>
+
+<p>The deep one — five stages.</p>
+
+<div class="ascii">  APK file (ZIP archive)
+        │
+        ├─ Stage 1: deterministic signal extraction (no AI)
+        │     • AndroidManifest.xml  → AXML parser
+        │     • res/**/*.xml         → AXML string-pool dump
+        │     • resources.arsc       → ★ chunked binary parser
+        │     • DEX byte-scrape      → hosts, URLs, SDK refs, supp. UI strings
+        │     • Quality fingerprint  → extractionQuality 0..1, lowConfidence flag
+        │
+        ├─ Stage 2: external context (parallel, ~2-6s, all optional)
+        │     • Play Store lookup by package name
+        │     • Website hint from optional user-typed URL
+        │     • User-typed app name passthrough
+        │
+        ├─ Stage 3: corpus retrieval
+        │     • BM25 over signal summary
+        │     • coverage filter (real overlap fraction, not rank-normalised)
+        │     • Top K=2 above thresholds
+        │
+        ├─ Stage 4: prompt assembly
+        │     • External context block (highest authority)
+        │     • Layout widget labels  ★★ HIGHEST signal from APK
+        │     • APK data, hosts, SDKs, deep-links, services
+        │     • Retrieved examples (style reference only)
+        │     • Event library (15+ verticals)
+        │     • Hard rules + anti-confusion rules
+        │
+        └─ Stage 5: LLM call → parse → assemble response
+              • Provider routed by env var (Groq / Gemini / OpenAI)
+              • Returns: vertical, events, properties, basedOn, externalContext</div>
+
+<h2 class="page-break">4. Inside the APK parser — what changed</h2>
+
+<p>The big improvement: instead of treating the APK as a bag of strings, we parse the binary formats properly.</p>
+
+<h3>Stage 1 — Signal extraction (deterministic)</h3>
+
+<table>
+  <tr><th>Source</th><th>How it's read</th><th>What we get</th></tr>
+  <tr>
+    <td><strong>AndroidManifest.xml</strong></td>
+    <td><code>parseAxmlManifest</code> — walks the chunked AXML format (RES_XML / RES_STRING_POOL / RES_XML_START_ELEMENT)</td>
+    <td>Real packageName, declared <code>&lt;uses-permission&gt;</code>, real activities / services / receivers / providers, intent-filter schemes</td>
+  </tr>
+  <tr>
+    <td><strong>res/**/*.xml</strong></td>
+    <td><code>extractLayoutLabels</code> — dumps each AXML file's string pool then runs <code>acceptLabelCandidate()</code></td>
+    <td>Real button labels, EditText hints, screen titles — surviving ProGuard because layout XML isn't obfuscated</td>
+  </tr>
+  <tr>
+    <td><strong>★ resources.arsc</strong></td>
+    <td><code>extractArscLabels</code> — recursively descends RES_TABLE → RES_TABLE_PACKAGE chunks, collects every nested RES_STRING_POOL</td>
+    <td>The actual VALUES that every <code>@string/foo</code> reference resolves to. For path-shortened APKs (R8-optimised), this is the gold mine.</td>
+  </tr>
+  <tr>
+    <td><strong>classes*.dex, assets/, …</strong></td>
+    <td>Byte-scrape (UTF-8 + UTF-16) + anchored SDK regex + URL pattern matching</td>
+    <td>SDK fingerprints, hardcoded API hostnames, supplementary UI strings (noisier — filtered)</td>
+  </tr>
+</table>
+
+<h3>The shared label filter — <code>acceptLabelCandidate()</code></h3>
+
+<p>Both <code>extractLayoutLabels</code> and <code>extractArscLabels</code> run every candidate string through the same gate. Anything that doesn't look like real user-facing text is rejected.</p>
+
+<table>
+  <tr><th>Reject if…</th><th>Why</th></tr>
+  <tr><td>Length &lt; 3 or &gt; 200</td><td>Too short / too long</td></tr>
+  <tr><td>In structural denylist (<code>LinearLayout</code>, <code>match_parent</code>, <code>android:text</code>, …)</td><td>Element / attribute / constant tokens</td></tr>
+  <tr><td>Starts with <code>@</code>, <code>?</code>, <code>http</code>, or contains <code>/</code></td><td>Resource ref / theme ref / namespace URI / path</td></tr>
+  <tr><td>Hex color, dimension (16dp / 24sp), pure integer</td><td>Not text</td></tr>
+  <tr><td>Snake_case starting with <code>mtrl_</code>, <code>androidx_</code>, <code>state_</code>, <code>btn_</code>, etc.</td><td>Library widget identifiers</td></tr>
+  <tr><td>Snake_case in general</td><td>Too noisy after framework filter — the phrase form is what matters</td></tr>
+  <tr><th>Accept if…</th><th></th></tr>
+  <tr><td>Multi-word phrase with spaces (<em>"Reserve a Table"</em>)</td><td>Real UI text</td></tr>
+  <tr><td>Title-Case multi-word (<em>"Order Now"</em>)</td><td>Button labels / headings</td></tr>
+</table>
+
+<div class="important">
+<strong>Why the resources.arsc parser matters.</strong> Modern release APKs run through R8 with resource path-shortening — <code>res/layout/foo.xml</code> becomes <code>res/-B.xml</code>. The original filenames are gone. The actual string values for <code>@string/restaurant_name → "Reserve a Table"</code> live inside resources.arsc's binary string pool. Without parsing it as a chunk format, byte-scraping yields only cert chains and Dalvik debris. With it, we recover hundreds of real declared UI strings.
+</div>
+
+<h3>Stage 2 — External context (parallel)</h3>
+
+<table>
+  <tr><th>Source</th><th>How it's pulled</th><th>Authority</th></tr>
+  <tr><td>Google Play Store</td><td>HTTPS GET <code>play.google.com/store/apps/details?id=&lt;pkg&gt;</code>, parses JSON-LD for category / title / developer / description</td><td>★★ when the package is published</td></tr>
+  <tr><td>Reference website (optional)</td><td>HTTPS GET of the user-provided URL, parses <code>&lt;title&gt;</code>, meta description, OpenGraph</td><td>★★ user-confirmed</td></tr>
+  <tr><td>User-typed app name (optional)</td><td>Pure passthrough</td><td>★★ highest authority when present</td></tr>
+</table>
+
+<div class="note">
+<strong>Design note:</strong> all three are <strong>optional</strong>. The parser-only path now classifies most APKs correctly. External context is the fallback for indie / unpublished apps where Stage 1 alone is ambiguous.
+</div>
+
+<h2 class="page-break">5. Signal priority ladder (the LLM's decision rule)</h2>
+
+<p>The prompt declares this priority, top-to-bottom. Lower rows only apply when higher rows are silent.</p>
+
+<div class="ascii">┌──────────────────────────────────────────────────────────────────────┐
+│ 1. EXTERNAL CONTEXT                                                  │
+│    User-typed app name / Play Store category / reference website     │
+│    → overrides everything below                                      │
+├──────────────────────────────────────────────────────────────────────┤
+│ 2. LAYOUT WIDGET LABELS ★★                                           │
+│    Real declared strings from resources.arsc and layout XMLs.        │
+│    ProGuard does NOT rewrite these.                                  │
+│      "Reserve a Table"  → food                                       │
+│      "Add vehicle"      → automotive / rideshare                     │
+│      "Workout Started"  → fitness                                    │
+├──────────────────────────────────────────────────────────────────────┤
+│ 3. HARDCODED API HOSTS                                               │
+│    Hostnames from URLs in DEX. Deterministic when present.           │
+│      api.zomato.com  → food                                          │
+│      *.uber.com      → rideshare                                     │
+│      *.booking.com   → travel                                        │
+├──────────────────────────────────────────────────────────────────────┤
+│ 4. UI STRINGS (byte-scrape, supplementary)                           │
+│    Noisy — may include cert-chain or Dalvik bytecode debris.         │
+│    Used only to corroborate the above.                               │
+├──────────────────────────────────────────────────────────────────────┤
+│ 5. SDK INTEGRATIONS                                                  │
+│    Payment SDKs  → monetised commerce.                               │
+│    Maps SDK      → location-based service.                           │
+│    Never decide the vertical alone — only confirm.                   │
+├──────────────────────────────────────────────────────────────────────┤
+│ 6. PACKAGE NAME, ACTIVITY CLASSES, SCREEN NAMES                      │
+│    Last resort. Library-only activity lists (Facebook auth,          │
+│    Recaptcha, CT Inbox, WebView) are NOT a vertical signal.          │
+└──────────────────────────────────────────────────────────────────────┘</div>
+
+<h3>Anti-confusion rules baked into the prompt</h3>
+
+<div class="key">
+<strong>Branded-loyalty rule.</strong> Labels like "X Cash", "Y Points", "Z Rewards" do NOT make an app fintech. Uber has "Uber Cash" but is rideshare. Starbucks has "Stars" but is food. Amazon has "Amazon Pay Balance" but is ecommerce. The prompt enumerates these so the LLM doesn't pattern-match on "Cash" → fintech.
+</div>
+
+<div class="key">
+<strong>Counting rule.</strong> When signals are mixed, count which vertical's vocabulary dominates. 65 vehicle / tyre / fuel labels vs. 33 cashback / points labels → automotive, not fintech. Loyalty is a retention layer, not the product.
+</div>
+
+<div class="key">
+<strong>Anti-fallback rule.</strong> Refuse to fall back to "social" or "messaging" just because the app has Facebook auth and a CleverTap Inbox — those are infrastructure SDKs, not vertical-defining.
+</div>
+
+<h3>LLM provider routing</h3>
+
+<table>
+  <tr><th>Provider</th><th>Triggered by</th><th>Default model</th></tr>
+  <tr><td>Gemini</td><td><code>GEMINI_API_KEY</code> set</td><td><code>gemini-2.5-flash-preview-04-17</code></td></tr>
+  <tr><td>Groq</td><td><code>GROQ_API_KEY</code> set</td><td><code>llama-3.3-70b-versatile</code></td></tr>
+  <tr><td>OpenAI</td><td><code>OPENAI_API_KEY</code> set</td><td><code>gpt-4o-mini</code></td></tr>
+</table>
+
+<p>Temperature 0.4. Max tokens scale to the requested event count. Response is structured JSON.</p>
+
+<h2 class="page-break">6. Journey Builder</h2>
+
+<p>New feature. After event review, the user describes a use case in free text and picks the channels they're willing to send on. The backend asks the LLM for <strong>two journey variants</strong> built from those events.</p>
+
+<div class="ascii">  ┌────────────────────────────────────────────────────────────────┐
+  │  Step 3 — Review Events                                        │
+  │                                                                │
+  │  [event cards with priority + properties]                      │
+  │                                                                │
+  │  ┌──────────────────────────────────────────────────────────┐  │
+  │  │  Journey Builder                                         │  │
+  │  │                                                          │  │
+  │  │  Use case:                                               │  │
+  │  │  ┌────────────────────────────────────────────────────┐  │  │
+  │  │  │ Reduce cart abandonment within 24 hours of adding…│  │  │
+  │  │  └────────────────────────────────────────────────────┘  │  │
+  │  │                                                          │  │
+  │  │  Approved channels:                                      │  │
+  │  │  [✓ Push] [✓ Email] [✓ In-App] [ SMS ] [ WhatsApp]       │  │
+  │  │                                                          │  │
+  │  │  [ Generate 2 Journey Variants → ]                       │  │
+  │  └──────────────────────────────────────────────────────────┘  │
+  │                                                                │
+  │  After generation:                                             │
+  │  ┌──────────────────────┬────────────────────────────────────┐ │
+  │  │ CONSERVATIVE         │ AGGRESSIVE                         │ │
+  │  │ Email-led            │ Multi-channel push + email + SMS   │ │
+  │  │                      │                                    │ │
+  │  │ TRIGGER → Added Cart │ TRIGGER → Added to Cart            │ │
+  │  │ WAIT    → 12 hours   │ WAIT    → 2 hours                  │ │
+  │  │ SEND    → email …    │ SEND    → push …                   │ │
+  │  │ WAIT    → 1 day      │ WAIT    → 4 hours                  │ │
+  │  │ SEND    → push …     │ SEND    → email …                  │ │
+  │  │                      │ BRANCH  → if Order Placed not fired│ │
+  │  │ KPIs: open rate,     │   YES → SEND in-app                │ │
+  │  │ conversion           │   NO  → END                        │ │
+  │  └──────────────────────┴────────────────────────────────────┘ │
+  └────────────────────────────────────────────────────────────────┘</div>
+
+<h3>Backend: <code>POST /api/generate-journeys</code></h3>
+
+<p><strong>Request:</strong></p>
+<pre>{
+  "useCase":             "Reduce cart abandonment within 24 hours",
+  "selectedEvents":      [ {eventName, category, priority, triggerDescription,
+                            suggestedProperties}, … ],
+  "vertical":            "ecommerce",
+  "businessDescription": "Online fashion retail …",
+  "channels":            ["push", "email", "in-app", "sms"]
+}</pre>
+
+<p><strong>Response:</strong></p>
+<pre>{
+  "success": true,
+  "useCase": "…",
+  "variants": [
+    {
+      "id":          "conservative",
+      "name":        "Conservative — Email-led",
+      "description": "Email-first nurture with one push reinforcement",
+      "goal":        "Recover cart abandonments without push fatigue",
+      "channels":    ["email", "push"],
+      "steps": [
+        { "type": "trigger", "event": "Added to Cart",
+          "description": "User adds an item to cart" },
+        { "type": "wait", "duration": "12 hours",
+          "condition": "if 'Order Placed' not fired" },
+        { "type": "send", "channel": "email",
+          "title": "Complete your purchase",
+          "body":  "Your items are waiting — checkout in one tap",
+          "cta":   "Resume checkout" },
+        …
+      ],
+      "kpis":          ["Open rate", "Conversion rate", "Time to convert"],
+      "successMetric": "Track 'Order Placed' fired within 24 hours of trigger"
+    },
+    {
+      "id":   "aggressive",
+      "name": "Aggressive — Multi-channel push + email + SMS",
+      …
+    }
+  ]
+}</pre>
+
+<h3>Step types in the journey timeline</h3>
+
+<table>
+  <tr><th>Type</th><th>Fields</th><th>Meaning</th></tr>
+  <tr><td><span class="pill amber">TRIGGER</span></td><td><code>event</code>, <code>description</code></td><td>The event from the user's selection that starts this journey</td></tr>
+  <tr><td><span class="pill cyan">WAIT</span></td><td><code>duration</code>, optional <code>condition</code></td><td>Pause for a duration; optionally only proceed if a condition holds (e.g. <em>"if Order Placed not fired"</em>)</td></tr>
+  <tr><td><span class="pill green">SEND</span></td><td><code>channel</code>, <code>title</code>, <code>body</code>, <code>cta</code></td><td>Send a message on the named channel</td></tr>
+  <tr><td><span class="pill pink">BRANCH</span></td><td><code>condition</code>, <code>yes</code>, <code>no</code></td><td>Two-way branch with nested steps on each side</td></tr>
+</table>
+
+<h2 class="page-break">7. Persistence and session UX</h2>
+
+<p>The wizard now survives page refresh.</p>
+
+<div class="ascii">  Page load
+      │
+      ▼
+  hydratedRef.current === false?  ───── no ──┐
+      │ yes                                  │
+      ▼                                      │
+  localStorage.getItem("ct_wizard_v1")       │
+      │                                      │
+      ▼                                      ▼
+  Hydrate state:                       (subsequent renders)
+   • step, scanMode
+   • url, apkAppName, apkRefUrl
+   • result, selected, filterPriority
+   • eventCount
+   • journeyUseCase, journeyChannels
+   • journeys
+      │                                      │
+      └─────────────┬────────────────────────┘
+                    ▼
+  Any state-change → useEffect saves snapshot back to localStorage
+                    │
+                    ▼
+  User clicks ↺ "New Scan" → confirm → reset all + remove localStorage</div>
+
+<h3>What's persisted vs. not</h3>
+
+<table>
+  <tr><th>Persisted</th><th>NOT persisted</th></tr>
+  <tr>
+    <td>
+      step, scanMode (url/apk), URL, APK app-name hint, APK reference URL,
+      full scan result, selected events, filter priority, event count,
+      journey use case, journey channels, generated journey variants
+    </td>
+    <td>
+      scanning flag, scan error, copied-code flash, journey loading flag,
+      journey error, the raw APK <code>File</code> object (can't be serialised,
+      and irrelevant once a result exists)
+    </td>
+  </tr>
+</table>
+
+<div class="important">
+<strong>"New Scan" button</strong> appears in the page header <em>only when results exist</em>. Clicking it confirms with the user, then resets all state and removes the localStorage entry. Refreshing the page no longer means losing your work — only clicking New Scan does.
+</div>
+
+<h2>8. Verified end-to-end results (parser-only, no user hints)</h2>
+
+<table>
+  <tr><th>APK</th><th>Detected vertical</th><th>Top events</th><th>Evidence the LLM cited</th></tr>
+  <tr>
+    <td><strong>cafu-production-app.apk</strong><br/><code>com.mena.customer</code></td>
+    <td>Ride-Sharing and Vehicle Services</td>
+    <td>Vehicle Booked, Vehicle Added, Booking Canceled, Vehicle Viewed, Vehicle Rated</td>
+    <td>"I have an Electric Vehicle", "Your vehicle is not approved by your admin", "Add vehicle"</td>
+  </tr>
+  <tr>
+    <td><strong>androidApp-release.apk</strong><br/><code>com.foloapp.android</code></td>
+    <td>Personal Finance / Wealth Tracking</td>
+    <td>Asset Added, NetWorth Connected, KYC Completed, Deep Link Opened</td>
+    <td>"Add your Assets, Liabilities and Insurances", "Build your NetWorth with PAN"</td>
+  </tr>
+  <tr>
+    <td><strong>BrainTest2.apk</strong><br/><code>com.unicostudio.braintest2new</code></td>
+    <td>Mobile Gaming (ad-funded)</td>
+    <td>Level Completed, Achievement Unlocked, Ad Watched, App Opened</td>
+    <td>"Brain Test 2", "Ad closed", "AdMob", "Are you sure? You will lose your reward"</td>
+  </tr>
+</table>
+
+<div class="key">
+<strong>What changed:</strong> earlier in development, the same APKs were being mis-classified ("Fitness Tracking" for a restaurant app, "Social Messaging" for a car-rental app). The fix was the AXML parser + resources.arsc parser + anti-confusion prompt rules. The parser-only path now lands the right vertical without any user input.
+</div>
+
+<h2 class="page-break">9. Configuration knobs</h2>
+
+<table>
+  <tr><th>Variable</th><th>Default</th><th>Purpose</th></tr>
+  <tr><td><code>GROQ_API_KEY</code> / <code>GEMINI_API_KEY</code> / <code>OPENAI_API_KEY</code></td><td>—</td><td>LLM provider selection (first one set wins)</td></tr>
+  <tr><td><code>GROQ_MODEL</code> / <code>GEMINI_MODEL</code> / <code>OPENAI_MODEL</code></td><td>see §5</td><td>Override default model name</td></tr>
+  <tr><td><code>GROQ_MAX_TOKENS</code></td><td>5000</td><td>Output cap for Groq free tier (12k TPM ceiling)</td></tr>
+  <tr><td><code>RETRIEVAL_TOPK</code></td><td>2</td><td>Max corpus neighbours fed to the prompt</td></tr>
+  <tr><td><code>RETRIEVAL_MIN_SCORE</code></td><td>0.55</td><td>Rank-normalised BM25 floor (top doc always 1.0)</td></tr>
+  <tr><td><code>RETRIEVAL_MIN_COVERAGE</code></td><td>0.35</td><td>Absolute term-overlap floor — the meaningful gate</td></tr>
+  <tr><td><code>PLAYSTORE_LOOKUP</code></td><td>on</td><td>Set to <code>off</code> to skip the Play Store HTTP call</td></tr>
+  <tr><td><code>PLAYSTORE_TIMEOUT_MS</code></td><td>6000</td><td>Play Store fetch timeout (ms)</td></tr>
+  <tr><td><code>WEBHINT_TIMEOUT_MS</code></td><td>5000</td><td>Reference-URL fetch timeout (ms)</td></tr>
+</table>
+
+<h2>10. Honest limits</h2>
+
+<p>What the parser-only path still cannot crack — and the design's answer to each:</p>
+
+<table>
+  <tr><th>Limit</th><th>Why</th><th>Workaround</th></tr>
+  <tr>
+    <td>Pure WebView shells</td>
+    <td>App displays remote HTML/JS. The native APK has no UI strings — everything is loaded at runtime.</td>
+    <td>User-typed app name + reference URL hints in the wizard.</td>
+  </tr>
+  <tr>
+    <td>React Native / Flutter / Capacitor with dynamic translations</td>
+    <td>Strings live in JS / Dart asset bundles or are fetched from a remote translations service.</td>
+    <td>Same — optional hints close the gap.</td>
+  </tr>
+  <tr>
+    <td>Heavily packed / encoded DEX builds</td>
+    <td>Some build tools pack the DEX content into base-32-like encoded form. Byte-scrape returns noise; hosts + manifest still work.</td>
+    <td>Layout XML + resources.arsc still parse fine — we never lose the high-quality signal.</td>
+  </tr>
+  <tr>
+    <td>Geo-blocked Play Store</td>
+    <td>Regional apps may return 404 on the en/US locale.</td>
+    <td>Set <code>PLAYSTORE_LOOKUP=off</code> if it's causing noise; rely on layout labels instead.</td>
+  </tr>
+</table>
+
+<div class="important">
+<strong>Bottom line.</strong> For any native Android APK with conventional <code>strings.xml</code> or layout XMLs, the parser-only path now classifies the vertical correctly without any user input. For the edge cases above, the optional <em>App name</em> and <em>Reference URL</em> fields in the wizard close the gap.
+</div>
+
+<div class="footer">CleverTap Integration Tool · backend/apkscanner.js · backend/scanner.js · backend/journeyBuilder.js · backend/training/* · frontend/src/pages/Wizard.jsx</div>
+
+</body>
+</html>

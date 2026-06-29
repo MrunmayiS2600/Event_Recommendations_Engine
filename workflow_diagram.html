@@ -1,0 +1,304 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  body {
+    margin: 0;
+    padding: 32px;
+    background: #f5f6fa;
+    font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: #1f2937;
+  }
+  h1 {
+    margin: 0 0 4px;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    text-align: center;
+  }
+  .subtitle {
+    text-align: center;
+    color: #6b7280;
+    font-size: 13px;
+    margin-bottom: 24px;
+  }
+  .canvas {
+    max-width: 1280px;
+    margin: 0 auto;
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    padding: 28px 32px 32px;
+    box-shadow: 0 1px 2px rgba(0,0,0,.04);
+  }
+  .row { display: flex; gap: 16px; justify-content: center; align-items: stretch; }
+  .row + .row { margin-top: 14px; }
+  .arrow-row { justify-content: center; }
+  .arrow {
+    font-size: 22px;
+    color: #6366f1;
+    align-self: center;
+    line-height: 1;
+  }
+  .box {
+    border-radius: 10px;
+    padding: 12px 14px;
+    border: 1.5px solid;
+    background: white;
+    min-width: 200px;
+    box-sizing: border-box;
+  }
+  .box .title {
+    font-weight: 700;
+    font-size: 13px;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .box .meta {
+    font-size: 11px;
+    color: #6b7280;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    margin-bottom: 6px;
+  }
+  .box ul { margin: 0; padding-left: 16px; font-size: 12px; line-height: 1.55; }
+  .box li { margin: 1px 0; }
+  .actor   { border-color: #6366f1; background: #eef2ff; min-width: 220px; }
+  .frontend{ border-color: #06b6d4; background: #ecfeff; }
+  .api     { border-color: #10b981; background: #ecfdf5; }
+  .api.train { border-color: #f59e0b; background: #fffbeb; }
+  .store   { border-color: #f43f5e; background: #fff1f2; }
+  .external{ border-color: #8b5cf6; background: #f5f3ff; }
+  .site    { border-color: #0ea5e9; background: #f0f9ff; }
+
+  .pill {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: #1f2937;
+    color: white;
+    letter-spacing: .03em;
+  }
+  .pill.green { background: #059669; }
+  .pill.amber { background: #d97706; }
+  .pill.pink  { background: #e11d48; }
+  .pill.cyan  { background: #0891b2; }
+  .pill.violet{ background: #7c3aed; }
+  .pill.sky   { background: #0284c7; }
+
+  .lane {
+    flex: 1;
+    border: 1px dashed #cbd5e1;
+    border-radius: 12px;
+    padding: 12px 14px 14px;
+    background: #fafbff;
+  }
+  .lane h3 {
+    margin: 0 0 10px;
+    font-size: 12px;
+    color: #475569;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+  .stack { display: flex; flex-direction: column; gap: 8px; }
+  .legend {
+    margin-top: 18px;
+    display: flex;
+    gap: 14px;
+    justify-content: center;
+    flex-wrap: wrap;
+    font-size: 11px;
+    color: #475569;
+  }
+  .legend .sw {
+    display: inline-block; width: 10px; height: 10px;
+    border-radius: 3px; margin-right: 5px; vertical-align: middle;
+    border: 1.5px solid;
+  }
+  .double-arrow { color: #f43f5e; font-weight: 700; }
+</style>
+</head>
+<body>
+  <h1>CleverTap Integration Tool &mdash; Workflow</h1>
+  <div class="subtitle">Two phases share the same backend: trainer-uploaded corpus (offline) powers live URL/APK scans (online)</div>
+
+  <div class="canvas">
+
+    <!-- Row 1: actors -->
+    <div class="row">
+      <div class="box actor">
+        <div class="title"><span class="pill amber">TRAINER</span></div>
+        <ul>
+          <li>Uploads APK + event sheet</li>
+          <li>Curates the corpus once / day</li>
+        </ul>
+      </div>
+      <div class="box actor">
+        <div class="title"><span class="pill">END USER</span></div>
+        <ul>
+          <li>Wants tracking on their site / app</li>
+          <li>Drives the 5-step wizard</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="row arrow-row"><span class="arrow">&#x25BC;</span></div>
+
+    <!-- Frontend -->
+    <div class="row">
+      <div class="box frontend" style="flex:1; max-width:1100px;">
+        <div class="title"><span class="pill cyan">FRONTEND</span>&nbsp;React &middot; :3000</div>
+        <div class="meta">frontend/src/pages/Wizard.jsx</div>
+        <div class="row" style="margin-top:6px; gap:6px;">
+          <div class="box" style="border-color:#a5f3fc; min-width:0; flex:1; padding:8px 10px;">
+            <div style="font-weight:700; font-size:12px;">1. URL / APK</div>
+          </div>
+          <span class="arrow" style="font-size:16px;">&#x25B6;</span>
+          <div class="box" style="border-color:#a5f3fc; min-width:0; flex:1; padding:8px 10px;">
+            <div style="font-weight:700; font-size:12px;">2. Scan</div>
+          </div>
+          <span class="arrow" style="font-size:16px;">&#x25B6;</span>
+          <div class="box" style="border-color:#a5f3fc; min-width:0; flex:1; padding:8px 10px;">
+            <div style="font-weight:700; font-size:12px;">3. Pick events</div>
+          </div>
+          <span class="arrow" style="font-size:16px;">&#x25B6;</span>
+          <div class="box" style="border-color:#a5f3fc; min-width:0; flex:1; padding:8px 10px;">
+            <div style="font-weight:700; font-size:12px;">4. Credentials</div>
+          </div>
+          <span class="arrow" style="font-size:16px;">&#x25B6;</span>
+          <div class="box" style="border-color:#a5f3fc; min-width:0; flex:1; padding:8px 10px;">
+            <div style="font-weight:700; font-size:12px;">5. Script</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row arrow-row">
+      <span class="arrow">&#x25BC;</span>
+      <span style="margin: 0 8px; font-size: 11px; color:#6b7280;">HTTP via dev-proxy</span>
+      <span class="arrow">&#x25BC;</span>
+    </div>
+
+    <!-- Backend lanes -->
+    <div class="row">
+      <div class="lane">
+        <h3>Inference lane (live scans)</h3>
+        <div class="stack">
+          <div class="box api">
+            <div class="title"><span class="pill green">POST</span>&nbsp;/api/scan</div>
+            <div class="meta">backend/scanner.js</div>
+            <ul>
+              <li>Puppeteer loads URL, walks DOM</li>
+              <li>LLM &rarr; vertical + recommended events</li>
+            </ul>
+          </div>
+          <div class="box api">
+            <div class="title"><span class="pill green">POST</span>&nbsp;/api/scan-apk</div>
+            <div class="meta">backend/apkscanner.js</div>
+            <ul>
+              <li>Extract perms, libs, manifest, strings</li>
+              <li class="double-arrow">&rarr; trainingStore.retrieve(signals, topK=3)</li>
+              <li>LLM ranks &amp; merges neighbours</li>
+            </ul>
+          </div>
+          <div class="box api">
+            <div class="title"><span class="pill green">POST</span>&nbsp;/api/generate-script</div>
+            <div class="meta">backend/routes.js</div>
+            <ul>
+              <li>Builds personalised tracker.js</li>
+              <li>Returns &lt;script&gt; snippet</li>
+            </ul>
+          </div>
+          <div class="box api">
+            <div class="title"><span class="pill green">POST</span>&nbsp;/api/send-event &amp; /send-batch</div>
+            <div class="meta">backend/clevertap.js</div>
+            <ul>
+              <li>Forwards events to CleverTap Upload API</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="lane" style="flex: 0 0 320px;">
+        <h3>Training lane (trainer only)</h3>
+        <div class="stack">
+          <div class="box api train">
+            <div class="title"><span class="pill amber">POST</span>&nbsp;/api/training</div>
+            <div class="meta">backend/routes.js (multer)</div>
+            <ul>
+              <li>Upload APK + event sheet</li>
+              <li>sheetValidator.parseSheet() &rarr; events[]</li>
+              <li class="double-arrow">&rarr; trainingStore.add({signals, events, vertical})</li>
+            </ul>
+          </div>
+          <div class="box api train">
+            <div class="title"><span class="pill amber">GET/DELETE</span>&nbsp;/api/training[/:id]</div>
+            <div class="meta">backend/routes.js</div>
+            <ul>
+              <li>list, get one, stats, delete</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row arrow-row">
+      <span class="arrow">&#x25BC;</span>
+      <span style="display:inline-block; width:160px;"></span>
+      <span class="arrow">&#x25BC;</span>
+    </div>
+
+    <!-- Storage + external -->
+    <div class="row">
+      <div class="box external" style="flex:1;">
+        <div class="title"><span class="pill violet">CleverTap Upload API</span></div>
+        <div class="meta">https://api.clevertap.com/1/upload</div>
+        <ul>
+          <li>Final destination for events</li>
+        </ul>
+      </div>
+      <div class="box store" style="flex:1.2;">
+        <div class="title"><span class="pill pink">TRAINING CORPUS</span></div>
+        <div class="meta">backend/training/</div>
+        <ul>
+          <li>store.js &mdash; in-memory + atomic JSON write</li>
+          <li>retriever.js &mdash; TF-IDF / cosine index</li>
+          <li>signalsSummary.js &middot; sheetValidator.js</li>
+          <li><b>data/corpus.json</b> &mdash; one JSON array of {signals, events, vertical, &hellip;}</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="row arrow-row">
+      <span class="arrow">&#x25B2;</span>
+      <span style="margin: 0 8px; font-size: 11px; color:#6b7280;">events from installed sites</span>
+    </div>
+
+    <div class="row">
+      <div class="box site" style="flex:1;">
+        <div class="title"><span class="pill sky">END USER&rsquo;S INSTALLED SITE</span></div>
+        <div class="meta">&lt;script src=&quot;&hellip;/tracker.js&quot;&gt;</div>
+        <ul>
+          <li><code>CTTracker.track(&quot;CTA Clicked&quot;, {&hellip;})</code></li>
+          <li>POSTs to <code>/api/send-batch</code> on this backend</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="legend">
+      <span><span class="sw" style="border-color:#6366f1; background:#eef2ff"></span>actor</span>
+      <span><span class="sw" style="border-color:#06b6d4; background:#ecfeff"></span>frontend</span>
+      <span><span class="sw" style="border-color:#10b981; background:#ecfdf5"></span>inference API</span>
+      <span><span class="sw" style="border-color:#f59e0b; background:#fffbeb"></span>training API</span>
+      <span><span class="sw" style="border-color:#f43f5e; background:#fff1f2"></span>corpus storage</span>
+      <span><span class="sw" style="border-color:#8b5cf6; background:#f5f3ff"></span>external</span>
+      <span><span class="sw" style="border-color:#0ea5e9; background:#f0f9ff"></span>installed site</span>
+    </div>
+  </div>
+</body>
+</html>

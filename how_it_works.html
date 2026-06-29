@@ -1,0 +1,299 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>CleverTap Integration Tool — How It Works</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm; }
+  body {
+    font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 11px;
+    line-height: 1.55;
+    color: #1f2937;
+    margin: 0;
+  }
+  h1 {
+    font-size: 22px;
+    margin: 0 0 4px;
+    color: #1f2937;
+    letter-spacing: -0.01em;
+  }
+  h2 {
+    font-size: 14px;
+    margin: 18px 0 6px;
+    color: #2937a0;
+    border-bottom: 1.5px solid #c7d2fe;
+    padding-bottom: 3px;
+  }
+  h3 {
+    font-size: 12px;
+    margin: 12px 0 4px;
+    color: #1f2937;
+    font-weight: 700;
+  }
+  .lede {
+    color: #6b7280;
+    font-size: 11.5px;
+    margin: 0 0 6px;
+  }
+  .meta {
+    color: #9ca3af;
+    font-size: 10px;
+    margin: 0 0 10px;
+  }
+  p { margin: 4px 0 8px; }
+  ul, ol { margin: 4px 0 8px; padding-left: 18px; }
+  li { margin: 2px 0; }
+  code, .mono {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 10px;
+    background: #f1f5f9;
+    padding: 1px 4px;
+    border-radius: 3px;
+  }
+  pre {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 9.5px;
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 8px 10px;
+    border-radius: 6px;
+    overflow: hidden;
+    line-height: 1.45;
+    margin: 6px 0 8px;
+    page-break-inside: avoid;
+  }
+  .flow {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 8px 12px;
+    margin: 6px 0 10px;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 10px;
+    line-height: 1.55;
+    white-space: pre;
+    page-break-inside: avoid;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 10.5px;
+    margin: 6px 0 10px;
+  }
+  th, td {
+    border: 1px solid #e5e7eb;
+    padding: 5px 8px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background: #eef2ff; color: #1f2937; font-weight: 700; }
+  .pill {
+    display: inline-block;
+    font-size: 9px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: #1f2937;
+    color: white;
+    letter-spacing: .03em;
+    vertical-align: middle;
+  }
+  .pill.green  { background: #059669; }
+  .pill.amber  { background: #d97706; }
+  .pill.violet { background: #7c3aed; }
+  .pill.pink   { background: #e11d48; }
+  .pill.cyan   { background: #0891b2; }
+  .columns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .col { }
+  .card {
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    padding: 8px 12px;
+    background: white;
+    page-break-inside: avoid;
+  }
+  .card h3 { margin-top: 0; }
+  .note {
+    background: #fffbeb;
+    border-left: 3px solid #f59e0b;
+    padding: 6px 10px;
+    margin: 6px 0;
+    font-size: 10.5px;
+    border-radius: 0 4px 4px 0;
+  }
+  .footer {
+    margin-top: 18px;
+    color: #9ca3af;
+    font-size: 9.5px;
+    text-align: center;
+  }
+  .page-break { page-break-before: always; }
+</style>
+</head>
+<body>
+
+<h1>CleverTap Integration Tool</h1>
+<div class="lede">How the web-app analyses websites and Android APKs and generates a ready-to-use CleverTap event tracking plan.</div>
+<div class="meta">Internal engineering reference · v2 (post-AXML upgrade)</div>
+
+<h2>1. The big picture</h2>
+<p>The tool turns one input — either a public URL or an Android APK file — into a curated, vertical-specific CleverTap event tracking sheet plus a paste-ready tracker snippet. Two parallel input paths feed the same downstream machinery: corpus retrieval → LLM prompt → ranked event list.</p>
+
+<div class="flow">┌─────────────────────────────────────────────────────────────────────────┐
+│                            Frontend (React :3000)                       │
+│       Wizard ─ pick URL or APK, optional hints, target event count      │
+└──────────────┬────────────────────────────────────────────┬─────────────┘
+               │                                            │
+               ▼  /api/scan                                 ▼ /api/scan-apk
+┌─────────────────────────────┐              ┌──────────────────────────────┐
+│  scanner.js                 │              │  apkscanner.js               │
+│  Puppeteer crawl + DOM      │              │  AXML manifest + DEX scrape  │
+│  heuristics                 │              │  + Play Store + URL hint     │
+└──────────────┬──────────────┘              └──────────────┬───────────────┘
+               │                                            │
+               └─────────────┬──────────────────────────────┘
+                             ▼
+                  Corpus retrieval (BM25 + coverage)
+                             ▼
+                       Prompt assembly
+                             ▼
+                  LLM (Groq / Gemini / OpenAI)
+                             ▼
+              recommendedEvents[], vertical, properties</div>
+
+<h2>2. Website scan — <span class="pill green">POST /api/scan</span></h2>
+
+<div class="card">
+<h3>Step-by-step</h3>
+<ol>
+  <li><strong>Puppeteer crawl</strong> (<code>backend/scanner.js</code>). Launches headless Chromium, loads the URL, waits for network idle. Optionally follows internal links to crawl <em>multiple</em> pages (homepage + key sub-pages like <code>/product</code>, <code>/cart</code>, <code>/checkout</code>).</li>
+  <li><strong>DOM heuristics.</strong> Per page, extract: page title, meta description, OpenGraph data, declared schema.org markup, form types, button selectors (<code>.add-to-cart</code>, <code>.buy-now</code>, etc.), video / iframe presence, payment SDK presence, structured data, sitemap-derived page types.</li>
+  <li><strong>Vertical classification.</strong> Local keyword heuristics combine with the merged signals to produce ranked vertical hints (food, travel, ecommerce, social, ...). The LLM gets these hints but is allowed to override.</li>
+  <li><strong>Prompt assembly + LLM call</strong> — same downstream as APK.</li>
+</ol>
+</div>
+
+<h3>What it detects out of the box</h3>
+<table>
+  <tr><th>Event</th><th>Detection cue</th></tr>
+  <tr><td>Page Viewed</td><td>Always emitted (baseline navigation event)</td></tr>
+  <tr><td>Product Viewed</td><td>URL pattern + <code>.product-detail</code> selectors</td></tr>
+  <tr><td>Added to Cart</td><td><code>.add-to-cart</code> button presence</td></tr>
+  <tr><td>Checkout Started</td><td><code>.checkout</code> button / route</td></tr>
+  <tr><td>User Login / Signup</td><td>Login / registration form detection</td></tr>
+  <tr><td>Search Performed</td><td>Search form / input detection</td></tr>
+  <tr><td>Video Played</td><td><code>&lt;video&gt;</code>, YouTube / Vimeo iframes</td></tr>
+</table>
+
+<h2 class="page-break">3. APK scan — <span class="pill green">POST /api/scan-apk</span></h2>
+
+<p>This path was rebuilt to parse the APK properly rather than scrape strings out of its binaries. The pipeline now runs five stages in order.</p>
+
+<div class="card">
+<h3>Stage 1 — Signal extraction (deterministic)</h3>
+<ol>
+  <li><strong>Open APK as ZIP</strong> (<code>adm-zip</code>).</li>
+  <li><strong>Parse AndroidManifest.xml as binary AXML</strong> (<code>parseAxmlManifest</code>). Returns the <em>real</em> package name, requested permissions, declared activities / services / receivers / providers, and intent-filter URI schemes. This is the authoritative source.</li>
+  <li><strong>String-scrape DEX + resources.arsc + assets</strong> (<code>extractPrintableStrings</code>, <code>extractUtf16Strings</code>) for supplementary signals: UI strings, SDK references, screen-name hints, runtime deep-link schemes.</li>
+  <li><strong>Quality score</strong>. Below 0.5 sets <code>lowConfidence=true</code>; the UI then renders an explicit warning instead of pretending the scan was definitive.</li>
+</ol>
+</div>
+
+<div class="card">
+<h3>Stage 2 — External context (parallel, ~2–6s)</h3>
+<ul>
+  <li><strong>Play Store lookup by package name</strong> (<code>lookupPlayStoreByPackage</code>). Fetches the official store page, extracts the developer-declared category from JSON-LD (e.g. <code>FOOD_AND_DRINK</code>) plus title / description. Maps the machine category to an internal vertical.</li>
+  <li><strong>Website hint fetcher</strong> (<code>fetchWebsiteHints</code>). If the uploader provided a reference URL, fetches the homepage and pulls <code>&lt;title&gt;</code>, meta description, and OpenGraph data — adds 2–3s and gives the LLM real brand context.</li>
+  <li><strong>User-typed app name</strong>. Free text — passes straight through to the prompt as the highest-trust label.</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>Stage 3 — Corpus retrieval (BM25 + coverage)</h3>
+<p>The training corpus (<code>backend/training/data/corpus.json</code>) stores past human-curated event sheets paired with their APK signal summaries. The retriever scores each entry against the incoming APK and surfaces the top <code>K=2</code> as <em>style references</em> for the LLM.</p>
+<ul>
+  <li><strong>BM25</strong> on a keyword tokenisation of the signal summary.</li>
+  <li><strong>Coverage</strong>: fraction of unique query terms that actually appear in the candidate doc. Independent of result-set rank — the gate that stops "every doc gets score 1.0" from leaking irrelevant matches through.</li>
+  <li><strong>Filter</strong>: <code>score ≥ 0.55 AND coverage ≥ 0.35</code>. With a sparse corpus this often returns zero, which is the intended safety behaviour.</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>Stage 4 — Prompt assembly</h3>
+<p>Sections are emitted in declared authority order so the LLM reads them top-down:</p>
+<table>
+  <tr><th>#</th><th>Section</th><th>Role</th></tr>
+  <tr><td>1</td><td>EXTERNAL CONTEXT</td><td>User app name + Play Store + web hint — <strong>highest authority</strong></td></tr>
+  <tr><td>2</td><td>APK DATA</td><td>Real activities, perms, SDKs, UI strings, local vertical hints</td></tr>
+  <tr><td>3</td><td>RETRIEVED EXAMPLES</td><td>Corpus neighbours — <strong>style reference only</strong>, never overrides vertical</td></tr>
+  <tr><td>4</td><td>EVENT LIBRARY</td><td>~150 hand-picked exemplar events across 15+ verticals</td></tr>
+  <tr><td>5</td><td>HARD RULES</td><td>One-vertical pick, monetization rule, must-have/recommended/nice-to-have split</td></tr>
+</table>
+</div>
+
+<div class="card">
+<h3>Stage 5 — LLM call &amp; response</h3>
+<p>Provider routed by environment variable in this order:</p>
+<table>
+  <tr><th>Provider</th><th>Trigger</th><th>Default model</th></tr>
+  <tr><td>Gemini</td><td><code>GEMINI_API_KEY</code></td><td><code>gemini-2.5-flash-preview-04-17</code></td></tr>
+  <tr><td>Groq</td><td><code>GROQ_API_KEY</code></td><td><code>llama-3.3-70b-versatile</code></td></tr>
+  <tr><td>OpenAI</td><td><code>OPENAI_API_KEY</code></td><td><code>gpt-4o-mini</code></td></tr>
+</table>
+<p>Temperature 0.4. Max tokens scaled to the requested event count. Response is JSON-shaped events with priority, category, trigger description, and suggested properties.</p>
+</div>
+
+<h2 class="page-break">4. Defensive behaviour added in v2</h2>
+<ul>
+  <li><strong>AXML parser</strong> replaces brittle string-scraping for manifest data. Eliminates false positives like <code>BODY_SENSORS</code> permission leaking from system constants in DEX, or <code>java.vm.name</code> being misread as the app's package.</li>
+  <li><strong>Package blacklist</strong> rejects framework / SDK package candidates (<code>androidx.*</code>, <code>com.google.firebase</code>, etc.) on the string-scrape fallback path.</li>
+  <li><strong>Anchored SDK regex</strong> — matches <code>adjust</code> as a package token (<code>com.adjust.sdk</code>), not as a substring of <code>ADJUST_PREFIX</code>.</li>
+  <li><strong>Own-package activity ratio</strong>. If the manifest only shows library activities (Facebook auth, Recaptcha, WebView, CleverTap Inbox, etc.) and the app's own classes are absent or obfuscated, <code>lowConfidence</code> is set and the UI surfaces an explicit warning rather than guessing.</li>
+  <li><strong>Coverage-gated retrieval</strong> — replaces a useless rank-normalised score threshold (top doc was always 1.0). Coverage tells the system when a corpus match is actually similar in absolute terms.</li>
+  <li><strong>Optional human hints</strong>. The wizard accepts app name + reference URL alongside the APK. Both feed into the EXTERNAL CONTEXT block and override the LLM's manifest-only guess.</li>
+  <li><strong>Demoted corpus authority</strong>. The prompt no longer tells the LLM that retrieved examples are "highest authority" — they're a style guide; vertical comes from EXTERNAL CONTEXT &gt; APK signals &gt; library.</li>
+</ul>
+
+<h2>5. Output shape</h2>
+<pre>{
+  "url": "apk://com.example.app" | "https://example.com",
+  "businessVertical":   "Restaurant Booking Platform",
+  "detectedVertical":   "food",
+  "verticalReasoning":  "…",
+  "recommendedEvents":  [
+    { "eventName": "Restaurant Viewed",
+      "priority": "must-have",
+      "category": "Retention",
+      "reason":   "…",
+      "triggerDescription": "User opens restaurant detail screen",
+      "suggestedProperties": [ "restaurant_id", "cuisine", "rating", … ] },
+    …
+  ],
+  "scanSummary":   { "totalEventsRecommended": 50, "mustHave": 8, … },
+  "apkMeta":       { "packageName": "…", "permissions": […], "extractionQuality": 0.86,
+                     "lowConfidence": false, "extractionWarning": null, … },
+  "externalContext": { "playStore": {…}, "webHint": {…}, "userAppName": "…" },
+  "basedOn":       [ { "appName": "…", "vertical": "food", "score": 0.81 } ]
+}</pre>
+
+<h2>6. Configuration knobs (env vars)</h2>
+<table>
+  <tr><th>Variable</th><th>Default</th><th>Purpose</th></tr>
+  <tr><td><code>RETRIEVAL_TOPK</code></td><td>2</td><td>Max corpus neighbours fed to the prompt</td></tr>
+  <tr><td><code>RETRIEVAL_MIN_SCORE</code></td><td>0.55</td><td>Rank-normalised BM25 floor</td></tr>
+  <tr><td><code>RETRIEVAL_MIN_COVERAGE</code></td><td>0.35</td><td>Absolute term-overlap floor — the meaningful gate</td></tr>
+  <tr><td><code>PLAYSTORE_LOOKUP</code></td><td>on</td><td>Set to <code>off</code> to skip the Play Store call</td></tr>
+  <tr><td><code>PLAYSTORE_TIMEOUT_MS</code></td><td>6000</td><td>Play Store fetch timeout</td></tr>
+  <tr><td><code>WEBHINT_TIMEOUT_MS</code></td><td>5000</td><td>Reference-URL fetch timeout</td></tr>
+  <tr><td><code>GROQ_MAX_TOKENS</code></td><td>5000</td><td>Output cap (Groq free tier 12k TPM constraint)</td></tr>
+</table>
+
+<div class="note">
+<strong>Why classification can still be wrong:</strong> APKs that are heavily ProGuard-obfuscated AND not on Play Store AND have no reference URL provided expose almost no signal. In that case the wizard now shows a low-confidence warning rather than fabricating a vertical. The fix is straightforward — the uploader types the app name into the optional field, or supplies the company's URL.
+</div>
+
+<div class="footer">CleverTap Integration Tool · backend/apkscanner.js · backend/scanner.js · frontend/src/pages/Wizard.jsx</div>
+
+</body>
+</html>
